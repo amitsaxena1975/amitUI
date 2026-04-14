@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MNIST Digit Classifier</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            text-align: center;
+            color: #333;
+        }
+
+        .container {
+            background: white;
+            width: 350px;
+            margin: 80px auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0px 10px 25px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        input[type="file"] {
+            margin: 20px 0;
+        }
+
+        button {
+            background: #4facfe;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #00c6ff;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-size: 22px;
+            font-weight: bold;
+            color: #4facfe;
+        }
+
+        img {
+            margin-top: 15px;
+            width: 100px;
+            border-radius: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🔢 Digit Classifier</h1>
+    <p>Upload a handwritten digit image</p>
+
+    <input type="file" id="fileInput" accept="image/*">
+    <br>
+    <button onclick="predict()">Predict</button>
+
+    <br>
+    <img id="preview">
+
+    <div id="result"></div>
+</div>
+
+<script>
+    const API_URL = "https://be-mnistcnn.onrender.com"; // change this after deployment
+
+    function predict() {
+        const fileInput = document.getElementById("fileInput");
+        const file = fileInput.files[0];
+
+        if (!file) {
+            alert("Please select an image!");
+            return;
+        }
+
+        // Show preview
+        const preview = document.getElementById("preview");
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        fetch(API_URL, {
+            method: "POST",
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("result").innerText =
+                "Predicted Digit: " + data.predicted_digit;
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            alert("Error connecting to API");
+        });
+    }
+</script>
+
+</body>
+</html>
